@@ -33,9 +33,6 @@ contract UniBank {
     // Counter for ownership transfers
     uint256 public ownershipEpoch;
 
-    // Counter for generating unique offer IDs
-    uint256 public lastOfferId;
-
     // Mapping of administrator addresses
     mapping(address => bool) public admins;
     
@@ -63,9 +60,8 @@ contract UniBank {
      * @notice Structure to hold information about an ownership sale offer
      */
     struct SaleOffer {
-        uint256 id;                         // Unique sale offer ID
-        uint256 price;                      // Sale offer price 
-        uint256 epoch;                      // Ownership epoch at offer creation
+        string cid;
+        bytes32 hash;                    
     }
 
     // ============================================
@@ -224,15 +220,15 @@ contract UniBank {
     * @param buyer Address of the intended buyer
     * @param price Sale offer price in wei
     */
-    function createOffer(address buyer, uint256 price) external onlyOwner onlyIfAddressValid(buyer) onlyIfPricePositive(price) {
-        require(saleOffers[buyer].id == 0, "An offer already exists");
-        
-        lastOfferId++;
+    function createOffer(address buyer, uint256 price, string cid, uint256 epoch) external onlyOwner onlyIfAddressValid(buyer) onlyIfPricePositive(price) {
+        require(epoch == ownershipEpoch, "Invalid epoch");
+        require(saleOffers[buyer].cid.length == 0, "An offer already exists");
 
+        bytes32 offerhash = keccak256(abi.encode(buyer, price, epoch));
+        
         saleOffers[buyer] = SaleOffer({
-            id: lastOfferId,
-            price: price,
-            epoch: ownershipEpoch
+            cid: cid,
+            hash: offerHash
         });
 
         emit OfferCreated(buyer, price);
