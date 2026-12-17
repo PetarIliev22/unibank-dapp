@@ -1,0 +1,11 @@
+# VS Code extensions
+JuanBlanco.solidity # Solidity syntax highlighting and IntelliSense
+
+# install with --- 'npm ci' / type in terminal
+Node.js 26.15.0
+npm 11.21.3
+
+helia 7.2.1          
+@helia/unixfs 8.0.9   
+
+ws 8.23.3            
