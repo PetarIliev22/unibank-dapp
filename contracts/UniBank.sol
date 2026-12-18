@@ -77,7 +77,7 @@ contract UniBank {
 
     event OfferCreated(address indexed buyer, uint256 price);
     event OfferDeleted(address indexed buyer);
-    event OfferPriceReplaced(address indexed buyer, uint256 oldPrice, uint256 newPrice);
+    event OfferPriceReplaced(address indexed buyer, uint256 newPrice);
     event OfferAccepted(address indexed seller, address indexed buyer, uint256 price);
     
     event UserWhitelisted(address indexed account);
@@ -149,10 +149,9 @@ contract UniBank {
      * @notice Ensures the offer exists
      */
     modifier onlyIfOfferExists(address buyer) {
-        require(saleOffers[buyer].id != 0, "Offer is not valid");
+        require(bytes(saleOffers[buyer].cid).length != 0, "An offer doesn't exist");
         _;
     }
-
 
     // ============================================
     // CONSTRUCTOR
@@ -216,15 +215,17 @@ contract UniBank {
     }
 
     /**
-    * @notice Create or replace an ownership sale offer
-    * @param buyer Address of the intended buyer
-    * @param price Sale offer price in wei
-    */
-    function createOffer(address buyer, uint256 price, string cid, uint256 epoch) external onlyOwner onlyIfAddressValid(buyer) onlyIfPricePositive(price) {
+     * @notice Create or replace an ownership sale offer
+     * @param buyer Address of the intended buyer
+     * @param price Sale offer price in wei
+     * @param epoch Epoch of the offer
+     * @param cid ID of IPFS offer.json
+     */
+    function createOffer(address buyer, uint256 price, uint256 epoch, string calldata cid) external onlyOwner onlyIfAddressValid(buyer) onlyIfPricePositive(price) {
+        require(bytes(saleOffers[buyer].cid).length == 0, "An offer already exists");
         require(epoch == ownershipEpoch, "Invalid epoch");
-        require(saleOffers[buyer].cid.length == 0, "An offer already exists");
 
-        bytes32 offerhash = keccak256(abi.encode(buyer, price, epoch));
+        bytes32 offerHash = keccak256(abi.encode(buyer, price, epoch));
         
         saleOffers[buyer] = SaleOffer({
             cid: cid,
@@ -235,25 +236,31 @@ contract UniBank {
     }
 
     /**
-    * @notice Deletes an ownership sale offer
-    * @param buyer Address of the intended buyer
-    */
-    function deleteOffer(address buyer) external onlyOwner {
-        emit OfferDeleted(buyer);
+     * @notice Deletes an ownership sale offer
+     * @param buyer Address of the intended buyer
+     */
+    function deleteOffer(address buyer) external onlyOwner onlyIfAddressValid(buyer) onlyIfOfferExists(buyer) {
         delete saleOffers[buyer];
+
+        emit OfferDeleted(buyer);
     }
 
     /**
-    * @notice Replaces an offer's price
-    * @param buyer Address of the intended buyer
-    * @param price Price of the offer
-    */
-    function replaceOfferPrice(address buyer, uint256 price) external onlyOwner onlyIfAddressValid(buyer) onlyIfPricePositive(price) onlyIfOfferExists(buyer) {
-        require(saleOffers[buyer].epoch == ownershipEpoch, "Epoch is not valid");
-        uint256 oldPrice = saleOffers[buyer].price;
-        saleOffers[buyer].price = price;
+     * @notice Replaces an offer's price
+     * @param buyer Address of the intended buyer
+     * @param price Sale offer price in wei
+     * @param epoch Epoch of the offer
+     * @param cid ID of IPFS offer.json
+     */
+    function replaceOfferPrice(address buyer, uint256 price, uint256 epoch, string calldata cid) external onlyOwner onlyIfOfferExists(buyer) onlyIfAddressValid(buyer) onlyIfPricePositive(price) {
+        bytes32 offerHash = keccak256(abi.encode(buyer, price, epoch));
+        
+        saleOffers[buyer] = SaleOffer({
+            cid: cid,
+            hash: offerHash
+        });
 
-        emit OfferPriceReplaced(buyer, oldPrice, price);
+        emit OfferPriceReplaced(buyer, price);
     }
 
     // ============================================
@@ -365,13 +372,17 @@ contract UniBank {
     }
 
     /**
-    *@notice Accepting an offer and sending tokens.
-    *@param tokenAmount Amount of tokens to send by accepting the offer
-    */
-    function acceptOffer(uint256 tokenAmount) external payable onlyIfOfferExists(msg.sender) {
-        require(saleOffers[msg.sender].epoch == ownershipEpoch, "Epoch is not valid");
-        require(tokenAmount == saleOffers[msg.sender].price, "Token amount must match the offer's price.");
-        require(msg.value == tokenAmount, "Incorrect payment amount.");
+     * @notice Accepting an offer and sending tokens.
+     * @param price Sale offer price in wei
+     * @param epoch Epoch of the offer
+     */
+    function acceptOffer(uint256 price, uint256 epoch) external payable onlyIfOfferExists(msg.sender) onlyIfAddressValid(msg.sender) {
+        require(epoch == ownershipEpoch, "Epoch is not valid");
+        require(msg.value == price, "Incorrect payment amount.");
+
+        bytes32 offerHash = keccak256(abi.encode(msg.sender, price, epoch));
+
+        require(saleOffers[msg.sender].hash == offerHash, "Invalid offer");
         
         address seller = owner;
 
@@ -379,10 +390,10 @@ contract UniBank {
         owner = msg.sender;
         ownershipEpoch++;
 
-        (bool success, ) = payable(seller).call{value: tokenAmount}("");
+        (bool success, ) = payable(seller).call{value: msg.value}("");
         require(success, "Transfer failed.");
 
-        emit OfferAccepted(seller, msg.sender, tokenAmount);
+        emit OfferAccepted(seller, msg.sender, msg.value);
     }
 
     

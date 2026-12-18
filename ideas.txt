@@ -1,0 +1,36 @@
+ipfs:
+address buyer
+uint256 price
+uint256 epoch
+
+contract:
+saleoffers (address buyer => []):
+    string cid
+    bytes32 hash
+
+
+issues:
+mismatch between ipfs and hashed, rendering offer useless upon accepting
+
+
+creating offer:
+1. owner gets getCurrentEpoch() from contract 
+2. create json, upload to ipfs, get cid
+3. createOffer(address buyer, uint256 price, uint256 epoch, string cid)
+    - run requires
+    - hash buyer, price and epoch
+    - save offer
+
+
+get offers:
+1. get cid from contract by buyer address
+2. get offer from ipfs by cid
+
+
+accept offer:
+
+
+
+replace offer:
+
+
