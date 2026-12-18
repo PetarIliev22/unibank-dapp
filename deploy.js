@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import artifact from "../artifacts/contracts/UniBank.sol/UniBank.json" with { type: "json" };
+import artifact from "./artifacts/contracts/UniBank.sol/UniBank.json" with { type: "json" };
 
 const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
 const owner = await provider.getSigner(0);

@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import { input } from "@inquirer/prompts";
-import { createOffer, deleteOffer } from "../scripts/offerService.js";
+import { createOffer, deleteOffer, replaceOfferPrice, acceptOffer} from "../scripts/offerService.js";
 import { uploadOffer, getOffer } from "../scripts/ipfsService.js";
 import artifact from "../artifacts/contracts/UniBank.sol/UniBank.json" with { type: "json" };
 
@@ -45,10 +45,41 @@ async function testIPFS() {
     console.log("All IPFS tests passed.");
 }
 
+async function testReplaceOfferPrice() {
+    const buyer = await input({ message: "Buyer address:" });
+    const price = await input({ message: "New price in ETH:" });
+
+    const offer = await contract.saleOffers(buyer.trim());
+
+    if (!offer.cid) throw new Error("Offer does not exist");
+
+    const cid = await replaceOfferPrice(contract, buyer.trim(), price);
+
+    console.log("Offer price replaced successfully!");
+    console.log("CID:", cid);
+}
+
+async function testAcceptOffer() {
+    const address = await input({ message: "Buyer address:" });
+    const amount = await input({ message: "Payment in ETH:" });
+
+    const buyer = await provider.getSigner(address.trim());
+    const buyerContract = contract.connect(buyer);
+
+    await acceptOffer(buyerContract, amount.trim());
+
+    console.log("Offer accepted successfully!");
+    console.log("New owner:", await contract.owner());
+    console.log("Current epoch:", await contract.ownershipEpoch());
+}
+
 while (true) {
     console.log("\n1. Create offer");
     console.log("2. Delete offer");
-    console.log("3. Test uplaod and get func")
+    console.log("3. Replace offer price");
+    console.log("4. Accept offer");
+    console.log("5. Test uplaod and get func")
+
     console.log("0. Exit");
 
     const choice = await input({ message: "Choose an option:" });
@@ -64,7 +95,15 @@ while (true) {
                 break;
             
             case "3":
-                await testIPFS();
+                await testReplaceOfferPrice();
+                break;
+            
+            case "4":
+                await testAcceptOffer();
+                break;
+            
+            case "5":
+                await testIPFS();;
                 break;
 
             case "0":

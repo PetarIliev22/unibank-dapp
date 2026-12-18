@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { uploadOffer } from "./ipfsService.js";
+import { uploadOffer, getOffer } from "./ipfsService.js";
 
 export async function createOffer(contract, buyer, price) {
     const epoch = await contract.ownershipEpoch();
@@ -20,4 +20,30 @@ export async function createOffer(contract, buyer, price) {
 export async function deleteOffer(contract, buyer){
     const transaction = await contract.deleteOffer(buyer);
     await transaction.wait()
+}
+
+export async function replaceOfferPrice(contract, buyer, price) {
+    const epoch = await contract.ownershipEpoch();
+    const priceInWei = ethers.parseEther(price);
+
+    const cid = await uploadOffer({
+        buyer,
+        price: priceInWei.toString(),
+        epoch: epoch.toString()
+    });
+
+    const transaction = await contract.replaceOfferPrice(buyer, priceInWei, epoch, cid);
+    await transaction.wait();
+
+    return cid;
+}
+
+export async function acceptOffer(contract, amount) {
+    const offer = await contract.saleOffers(contract.runner.address);
+    const data = await getOffer(offer.cid);
+
+    const payment = ethers.parseEther(amount);
+
+    const transaction = await contract.acceptOffer(data.price, data.epoch, { value: payment });
+    await transaction.wait();
 }

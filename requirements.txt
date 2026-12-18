@@ -18,12 +18,12 @@ npx hardhat compile
 npx hardhat node
 
 # Deploy smart contract (Terminal 2)
-node scripts/deploy.js
+node deploy.js
 
 # Update CONTRACT_ADDRESS in .env after deployment
 
 # Run interactive tests (Terminal 2)
-node --env-file=.env tests/offers.js
+node --env-file=.env tests/createOffer.test.js
 
 # Available test options
 # 1. Create offer
