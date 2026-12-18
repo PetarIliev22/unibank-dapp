@@ -1,3 +1,27 @@
 # VS Code extensions
-JuanBlanco.solidity # Solidity syntax highlighting and IntelliSense
+code --install-extension JuanBlanco.solidity 
 
+# Production dependencies
+npm install ethers@6 
+
+# Development dependencies
+npm install --save-dev hardhat@3 #
+npm install --save-dev @inquirer/prompts 
+
+# Install all dependencies from package.json
+npm install
+
+# Compile smart contracts
+npx hardhat compile
+
+# Start local blockchain (Terminal 1 - keep running)
+npx hardhat node
+
+# Deploy smart contract (Terminal 2)
+node scripts/deploy.js
+
+# Update CONTRACT_ADDRESS in .env after deployment
+
+# Test offer creation (Terminal 2)
+node --env-file=.env tests/createOffer.test.js
+node --env-file=.env tests/testIPFS.js

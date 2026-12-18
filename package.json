@@ -22,11 +22,15 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "ethers": "^6.17.0"
+    "ethers": "^6.17.0",
+    "hardhat": "^3.25.0"
   },
   "overrides": {
     "ethers": {
       "ws": "8.23.3"
     }
+  },
+  "devDependencies": {
+    "@inquirer/prompts": "^10.0.1"
   }
 }

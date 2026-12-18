@@ -231,7 +231,7 @@ contract UniBank {
             cid: cid,
             hash: offerHash
         });
-
+        
         emit OfferCreated(buyer, price);
     }
 

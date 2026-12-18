@@ -3,15 +3,16 @@ import { uploadOffer } from "./ipfsService.js";
 
 export async function createOffer(contract, buyer, price) {
     const epoch = await contract.ownershipEpoch();
+    const priceInWei = ethers.parseEther(price);
 
     const cid = await uploadOffer({
         buyer,
-        price: ethers.parseEther(price).toString(),
+        price: priceInWei.toString(),
         epoch: epoch.toString()
     });
 
-    const tx = await contract.createOffer(buyer, offer.price, cid, epoch);
-    await tx.wait();
+    const transaction = await contract.createOffer(buyer, priceInWei, epoch, cid);
+    await transaction .wait();
 
     return cid;
 }
