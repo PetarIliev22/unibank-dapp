@@ -12,7 +12,12 @@ export async function createOffer(contract, buyer, price) {
     });
 
     const transaction = await contract.createOffer(buyer, priceInWei, epoch, cid);
-    await transaction .wait();
+    await transaction.wait();
 
     return cid;
+}
+
+export async function deleteOffer(contract, buyer){
+    const transaction = await contract.deleteOffer(buyer);
+    await transaction.wait()
 }

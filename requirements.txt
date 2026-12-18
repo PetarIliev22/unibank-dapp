@@ -1,12 +1,12 @@
 # VS Code extensions
-code --install-extension JuanBlanco.solidity 
+code --install-extension JuanBlanco.solidity
 
 # Production dependencies
-npm install ethers@6 
+npm install ethers@6
 
 # Development dependencies
-npm install --save-dev hardhat@3 #
-npm install --save-dev @inquirer/prompts 
+npm install --save-dev hardhat@3
+npm install --save-dev @inquirer/prompts
 
 # Install all dependencies from package.json
 npm install
@@ -22,6 +22,11 @@ node scripts/deploy.js
 
 # Update CONTRACT_ADDRESS in .env after deployment
 
-# Test offer creation (Terminal 2)
-node --env-file=.env tests/createOffer.test.js
-node --env-file=.env tests/testIPFS.js
+# Run interactive tests (Terminal 2)
+node --env-file=.env tests/offers.js
+
+# Available test options
+# 1. Create offer
+# 2. Delete offer
+# 3. Test IPFS upload and retrieval
+# 0. Exit
