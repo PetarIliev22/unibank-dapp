@@ -1,4 +1,4 @@
-import { uploadOffer, getOffer } from "./scripts/ipfsService.js";
+import { uploadOffer, getOffer } from "../scripts/ipfsService.js";
 import assert from "node:assert/strict";
 
 const offer = {
