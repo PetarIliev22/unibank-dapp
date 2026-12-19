@@ -9,9 +9,7 @@ const artifact = await artifacts.readArtifact("UniBank");
 
 const chain = await provider.getNetwork();
 
-if (chain.chainId !== 11155111n) {
-    throw new Error("Wrong network");
-}
+if (chain.chainId !== 11155111n) {throw new Error("Wrong network");}
 
 const factory = new ethers.ContractFactory(
     artifact.abi,

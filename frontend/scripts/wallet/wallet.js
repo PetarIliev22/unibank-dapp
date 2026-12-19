@@ -1,19 +1,30 @@
+import { getContract } from "../contract/contract.js";
+import { loadBalance } from "../wallet/balance.js";
+import { loadDetails } from "../details/details.js";
+
 const connectButton = document.getElementById("connect");
 const message = document.getElementById("message");
 const profile = document.getElementById("profile");
 const address = document.getElementById("address");
 
-function showProfile(account) {
+export let contract;
+
+async function showProfile(account) {
+    contract = await getContract(account);
+
     address.textContent = `${account.slice(0, 6)}...${account.slice(-4)}`;
     connectButton.classList.replace("d-flex", "d-none");
     profile.classList.replace("d-none", "d-flex");
+
+    await loadBalance(contract, account);
+    await loadDetails(contract);
 }
 
 if (window.ethereum) {
     const accounts = await window.ethereum.request({ method: "eth_accounts" });
 
     if (accounts.length) {
-        showProfile(accounts[0]);
+        await showProfile(accounts[0]);
     }
 }
 
@@ -22,7 +33,7 @@ connectButton.addEventListener("click", async () => {
         if (!window.ethereum) {throw new Error("MetaMask is not installed.");}
 
         const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-        showProfile(accounts[0]);
+        await showProfile(accounts[0]);
 
     } catch (error) {
         document.getElementById("messageText").textContent = error.message;
