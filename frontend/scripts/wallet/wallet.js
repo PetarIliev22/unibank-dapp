@@ -17,6 +17,9 @@ async function showProfile(account) {
     connectButton.classList.replace("d-flex", "d-none");
     profile.classList.replace("d-none", "d-flex");
 
+    document.getElementById("walletDisconnected").classList.add("d-none");
+    document.getElementById("walletConnected").classList.remove("d-none");
+
     await loadBalance(contract, account);
     await loadDetails(contract);
     await loadOffers(contract, account);

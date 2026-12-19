@@ -29,7 +29,17 @@
         </header>
     </section>
 
-    <main class="container-fluid py-4">
+    <section id="walletDisconnected" class="container py-5 text-center">
+        <i class="bi bi-wallet2 display-1 text-primary"></i>
+
+        <h2 class="mt-4 fw-semibold">Connect your wallet</h2>
+
+        <p class="text-secondary">
+            Connect your wallet to access UniBank.
+        </p>
+    </section>
+
+    <main id="walletConnected" class="container-fluid py-4 d-none">
         <!-- Bank Balance -->
         <section class="component-balance d-flex justify-content-between justify-content-md-evenly align-items-center px-4 py-4 py-md-5">
             <div>
@@ -97,28 +107,53 @@
                     </div>
 
                     <div id="offersList"></div>
-                    <p id="noSentOffers" class="text-center text-secondary my-4 d-none">
-                        No offers sent
-                    </p>
 
                     <template id="offerTemplate">
-                        <div class="offer d-flex align-items-center gap-3">
+                        <div class="offer d-flex align-items-center gap-2">
                             <i class="bi bi-person-circle fs-2 text-primary"></i>
 
                             <div class="me-auto">
                                 <div class="offer-address"></div>
-                                <div class="offer-price"></div>
+                                <div class="offer-cid"></div>
                             </div>
 
-                            <button type="button" class="btn btn-light text-primary bi bi-pencil"></button>
-                            <button type="button" class="btn btn-light text-danger bi bi-trash3"></button>
+                            <button type="button" class="btn btn-light text-primary bi bi-pencil edit-btn"></button>
+                            <button type="button" class="btn btn-light text-danger bi bi-trash3 delete-btn"></button>
                         </div>
                     </template>
-
                 </div>
 
                 <div id="createOffer" class="d-none">
-                    <h2>Create offer</h2>
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h2>Create offer</h2>
+
+                        <button id="backToOffers" type="button"
+                            class="btn btn-light rounded-circle d-flex align-items-center justify-content-center p-0">
+                            <i class="bi bi-arrow-return-left"></i>
+                        </button>
+                    </div>
+
+                    <label for="buyerAddress" class="form-label">Buyer address</label>
+
+                    <div class="offer-input d-flex align-items-center gap-3 mb-3">
+                        <i class="bi bi-wallet2"></i>
+                        <input id="buyerAddress" type="text" placeholder="0x...">
+                    </div>
+
+                    <label for="offerPrice" class="form-label">Price</label>
+
+                    <div class="offer-input d-flex align-items-center gap-3 mb-3">
+                        <i class="bi bi-currency-exchange"></i>
+                        <input id="offerPrice" type="text" inputmode="decimal" placeholder="0.00">
+                        <span>ETH</span>
+                    </div>
+
+                    <div class="text-end">
+                        <button id="confirmCreate" type="button"
+                            class="btn btn-primary rounded-pill px-4 py-1">
+                            Create offer
+                        </button>
+                    </div>
                 </div>
 
                 <div id="replaceOffer" class="d-none">
@@ -126,11 +161,56 @@
                 </div>
 
                 <div id="deleteOffer" class="d-none">
-                    <h2>Delete offer</h2>
+                    <div class="d-flex align-items-center gap-2 border-bottom pb-3 mb-3">
+                        <i class="bi bi-trash3 text-danger fs-5"></i>
+                        <h2>Delete offer</h2>
+                    </div>
+
+                    <p class="text-secondary">Are you sure you want to delete this offer?</p>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-secondary">Buyer</span>
+                        <span id="deleteBuyer" class="fw-semibold"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button id="cancelDelete" type="button"
+                            class="btn btn-light rounded-pill px-3 py-1">
+                            Cancel
+                        </button>
+
+                        <button id="confirmDelete" type="button"
+                            class="btn btn-danger rounded-pill px-3 py-1">
+                            Delete offer
+                        </button>
+                    </div>
                 </div>
 
-                <div id="receivedOffer" class="d-none">
-                    <h2>Received offer</h2>
+               <div id="receivedOffer" class="d-none">
+                    <div class="border-bottom pb-3 mb-3">
+                        <h2>Received offers</h2>
+                    </div>
+
+                    <div id="receivedOfferDetails" class="d-none">
+                        <div class="detail d-flex align-items-center gap-2">
+                            <i class="bi bi-person"></i>
+                            <span>Seller</span>
+                            <span id="offerSeller" class="ms-auto"></span>
+                        </div>
+
+                        <div class="detail d-flex align-items-center gap-2">
+                            <i class="bi bi-currency-exchange"></i>
+                            <span>Price</span>
+                            <span id="receivedPrice" class="ms-auto"></span>
+                        </div>
+
+                        <div class="text-end mt-3">
+                            <button id="acceptOfferBtn" type="button"
+                                class="btn btn-primary rounded-pill px-3 py-1">
+                                Accept offer
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="acceptOffer" class="d-none">
@@ -141,6 +221,11 @@
                     <h2>Waiting for confirmation...</h2>
                 </div>
 
+                <div id="offersMessage" class="text-center d-none">
+                    <i class="bi bi-inbox"></i>
+                    <h3 id="offersMessageText" class="mb-1">No offers yet</h3>
+                    <p class="mb-0">Your active offers will appear here.</p>
+                </div>
             </div>
         </section>
 

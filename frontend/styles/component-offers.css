@@ -1,3 +1,4 @@
+/* Offers card */
 .offers-card {
     background: white;
     border-radius: 24px;
@@ -11,7 +12,7 @@
     margin: 0;
 }
 
-/* Sent Offers */
+/* Sent offers */
 .offer {
     padding: 14px 0;
     border-bottom: 1px solid #e1e6f0;
@@ -45,15 +46,173 @@
 #createOfferBtn {
     width: 39px;
     height: 39px;
-}
-
-#createOfferBtn:hover{
-    background-color: #28438f;
-}
-
-#createOfferBtn {
     background: #2454ff;
     border: none;
     font-size: 14px;
     font-weight: 600;
+}
+
+#createOfferBtn:hover {
+    background-color: #28438f;
+}
+
+/* Offer form */
+.offers-card .form-control {
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+.offers-card .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #17243b;
+}
+
+.offer-input {
+    padding: 6px 10px;
+    border-radius: 15px;
+    background: #f3f5fa;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.offer-input:focus-within {
+    background: #edf1fa;
+    border-color: #b8c2d6;
+}
+
+.offer-input input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: #17243b;
+}
+
+.offer-input input::placeholder {
+    color: #99a3b8;
+}
+
+.offer-input i {
+    font-size: 19px;
+    color: #2454ff;
+}
+
+.offer-input span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #586585;
+}
+
+/* Create offer */
+#backToOffers {
+    width: 39px;
+    height: 39px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f5fa;
+    color: #17243b;
+}
+
+#backToOffers i {
+    font-size: 18px;
+}
+
+#backToOffers:hover {
+    background: #e4e9f5;
+}
+
+#confirmCreate {
+    height: auto;
+}
+
+/* Delete offer */
+#deleteOffer .btn {
+    height: auto;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#deleteOffer p {
+    font-size: 14px;
+}
+
+/* Received offer */
+#acceptOfferBtn {
+    height: auto;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Empty offers */
+#offersMessage {
+    padding: 24px 0 12px;
+}
+
+#offersMessage i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: #edf2ff;
+    color: #2454ff;
+    font-size: 24px;
+}
+
+#offersMessage h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #17243b;
+}
+
+#offersMessage p {
+    font-size: 13px;
+    color: #8893a8;
+}
+
+/* Pending message */
+#pending {
+    padding: 32px 16px;
+    text-align: center;
+}
+
+#pending::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 18px;
+    border: 4px solid #e8edff;
+    border-top-color: #2454ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+#pending h2 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #586585;
+    animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* Animations */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
 }

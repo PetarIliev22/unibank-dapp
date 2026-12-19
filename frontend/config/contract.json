@@ -1,6 +1,7 @@
 {
     "address": "0xdBAd41E6B91Fd10857E5519b0d1F2D8F733F1AB9",
     "chainId": "11155111",
+    "deploymentBlock": 12363353,
     "abi": [
         {
             "inputs": [],

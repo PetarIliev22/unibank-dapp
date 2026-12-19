@@ -1,7 +1,7 @@
 import { ethers } from "ethers";
 import { input } from "@inquirer/prompts";
 import { createOffer, deleteOffer, replaceOfferPrice, acceptOffer} from "../scripts/offerService.js";
-import { uploadOffer, getOffer } from "../scripts/ipfsService.js";
+import { uploadOffer, getOffer } from "../frontend/scripts/ipfs/ipfsService.js";
 import artifact from "../artifacts/contracts/UniBank.sol/UniBank.json" with { type: "json" };
 
 const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
