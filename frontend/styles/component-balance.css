@@ -1,0 +1,36 @@
+.component-balance {
+    color: white;
+}
+
+.component-balance h1 {
+    font-size: clamp(20px, 4vw, 32px);
+}
+
+.balance {
+    font-size: clamp(38px, 7vw, 72px);
+    font-weight: 650;
+}
+
+.currency {
+    font-size: clamp(22px, 4vw, 36px);
+}
+
+.component-balance img {
+    width: clamp(160px, 40vw, 300px);
+    max-width: 48%;
+    height: auto;
+}
+
+.network {
+    padding: 5px 14px;
+    background: #e6efff;
+    color: #17243b;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.network i {
+    color: #22b455;
+    font-size: 10px;
+}

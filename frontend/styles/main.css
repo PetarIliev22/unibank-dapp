@@ -1,1 +1,4 @@
-@import "./header.css";
+@import "./component-header.css";
+@import "./component-balance.css";
+@import "./component-details.css"
+

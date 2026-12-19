@@ -1,0 +1,45 @@
+.details-card {
+    padding: 19px 20px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #0000000d;
+}
+
+.details-card h2 {
+    color: #0c1e44;
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.detail {
+    padding: 10px 0;
+    color: #526183;
+    font-size: clamp(15px, 2vw, 18px);
+    font-weight: 500;
+}
+
+.detail:not(:last-child) {
+    border-bottom: 1px solid #e1e7f2;
+}
+
+.detail i {
+    color: #0055ff;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.detail .ms-auto {
+    color: #0c1e44;
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 600;
+}
+
+.detail .bi-copy {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.detail .bi-copy:hover {
+    transform: scale(1.15);
+}

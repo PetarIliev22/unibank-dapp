@@ -1,0 +1,129 @@
+html, body {
+    margin: 0;
+    background: white;
+    overscroll-behavior: none;
+}
+
+.component-header {
+    position: relative;
+    z-index: 1;
+    background: white;
+    border-radius: 0 0 25px 25px;
+    overflow: hidden;
+}
+
+main {
+    background: #193eb4;
+    margin-top: -25px;
+    padding-top: 25px;
+    min-height: calc(100dvh - 57px);
+}
+
+button {
+    height: 50px;
+    padding: 0 10px;
+    border: 1px solid #94949477;
+    border-radius: 25px;
+    background: white;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.4s ease;
+}
+
+button:hover {
+    background: #193eb4;
+}
+
+button:disabled {
+    cursor: default;
+    background: #e6edff;
+    color: #193eb4;
+}
+
+#connect img {
+    height: 30px;
+    object-fit: contain;
+}
+
+#connect span {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+#connect:hover span {
+    max-width: 100px;
+    opacity: 1;
+    margin-left: 10px;
+}
+
+#profile {
+    height: 50px;
+    padding: 0 10px;
+    background: white;
+    border: 1px solid #94949477;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#message {
+    position: fixed;
+    bottom: 20px;
+    right: 25px;
+    z-index: 1050;
+    width: min(350px, 90%);
+    padding: 12px 20px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px #00000015;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(30px);
+    transition: all 0.35s ease;
+}
+
+#message.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+#message i {
+    color: #ef4444;
+    font-size: 24px;
+}
+
+#messageText {
+    color: #17243b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#message::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: #ef4444;
+    transform-origin: left;
+}
+
+#message.show::after {
+    animation: countdown 4s linear forwards;
+}
+
+@keyframes countdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
