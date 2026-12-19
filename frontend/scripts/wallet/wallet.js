@@ -1,6 +1,7 @@
 import { getContract } from "../contract/contract.js";
 import { loadBalance } from "../wallet/balance.js";
 import { loadDetails } from "../details/details.js";
+import { loadOffers } from "../offers/offers.js";
 
 const connectButton = document.getElementById("connect");
 const message = document.getElementById("message");
@@ -18,6 +19,7 @@ async function showProfile(account) {
 
     await loadBalance(contract, account);
     await loadDetails(contract);
+    await loadOffers(contract, account);
 }
 
 if (window.ethereum) {

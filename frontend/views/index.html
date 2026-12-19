@@ -83,6 +83,67 @@
             </div>
         </section>
 
+        <!-- Offers -->
+        <section class="component-offers container px-2 mb-4">
+            <div class="offers-card">
+
+                <div id="sentOffers">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h2>Sent offers</h2>
+                        <button id="createOfferBtn" type="button"
+                            class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center p-0">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+
+                    <div id="offersList"></div>
+                    <p id="noSentOffers" class="text-center text-secondary my-4 d-none">
+                        No offers sent
+                    </p>
+
+                    <template id="offerTemplate">
+                        <div class="offer d-flex align-items-center gap-3">
+                            <i class="bi bi-person-circle fs-2 text-primary"></i>
+
+                            <div class="me-auto">
+                                <div class="offer-address"></div>
+                                <div class="offer-price"></div>
+                            </div>
+
+                            <button type="button" class="btn btn-light text-primary bi bi-pencil"></button>
+                            <button type="button" class="btn btn-light text-danger bi bi-trash3"></button>
+                        </div>
+                    </template>
+
+                </div>
+
+                <div id="createOffer" class="d-none">
+                    <h2>Create offer</h2>
+                </div>
+
+                <div id="replaceOffer" class="d-none">
+                    <h2>Edit offer</h2>
+                </div>
+
+                <div id="deleteOffer" class="d-none">
+                    <h2>Delete offer</h2>
+                </div>
+
+                <div id="receivedOffer" class="d-none">
+                    <h2>Received offer</h2>
+                </div>
+
+                <div id="acceptOffer" class="d-none">
+                    <h2>Accept offer</h2>
+                </div>
+
+                <div id="pending" class="d-none">
+                    <h2>Waiting for confirmation...</h2>
+                </div>
+
+            </div>
+        </section>
+
         <div class="text-center mb-4">
             <a href="https://sepolia.etherscan.io/address/0xdBAd41E6B91Fd10857E5519b0d1F2D8F733F1AB9"
             class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-semibold"

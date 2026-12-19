@@ -1,0 +1,59 @@
+.offers-card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    color: #101d40;
+}
+
+.offers-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Sent Offers */
+.offer {
+    padding: 14px 0;
+    border-bottom: 1px solid #e1e6f0;
+}
+
+.offer:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.offer-address {
+    font-size: 15px;
+    font-weight: 600;
+    color: #101d40;
+}
+
+.offer-price {
+    font-size: 14px;
+    font-weight: 500;
+    color: #586585;
+}
+
+.offer .btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+}
+
+#createOfferBtn {
+    width: 39px;
+    height: 39px;
+}
+
+#createOfferBtn:hover{
+    background-color: #28438f;
+}
+
+#createOfferBtn {
+    background: #2454ff;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+}
