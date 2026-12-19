@@ -35,7 +35,14 @@ if (window.ethereum) {
 
 connectButton.addEventListener("click", async () => {
     try {
-        if (!window.ethereum) {throw new Error("MetaMask is not installed.");}
+        if (!window.ethereum) {
+            const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
+            if (isMobile) {
+                window.location.href = `https://metamask.app.link/dapp/${location.host}${location.pathname}${location.search}`;
+                return;
+            }
+            throw new Error("MetaMask is not installed.");
+        }
 
         const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
         await showProfile(accounts[0]);
