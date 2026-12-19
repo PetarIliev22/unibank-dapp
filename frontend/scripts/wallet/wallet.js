@@ -26,10 +26,14 @@ async function showProfile(account) {
 }
 
 if (window.ethereum) {
-    const accounts = await window.ethereum.request({ method: "eth_accounts" });
+    try {
+        const accounts = await window.ethereum.request({ method: "eth_accounts" });
 
-    if (accounts.length) {
-        await showProfile(accounts[0]);
+        if (accounts.length) {
+            await showProfile(accounts[0]);
+        }
+    } catch (error) {
+        console.warn(error.message);
     }
 }
 
