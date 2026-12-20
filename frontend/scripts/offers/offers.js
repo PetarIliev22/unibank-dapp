@@ -1,5 +1,4 @@
 import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm";
-import data from "../../config/contract.json" with { type: "json" };
 
 import { getOffer } from "../ipfs/ipfsService.js";
 import * as offerService from "../ipfs/offerService.js";
@@ -76,57 +75,78 @@ export async function loadOffers(contract, account) {
 
     showView(isOwner ? "sentOffers" : "receivedOffer");
 
-    if (isOwner) {
-        initActions(contract);
-        return loadSentOffers(contract);
-    }
+    initActions(contract);
+
+    if (isOwner) return loadSentOffers(contract);
 
     return loadReceivedOffer(contract, account, owner);
 }
 
 async function loadSentOffers(contract) {
     const list = document.getElementById("offersList");
-    const epoch = await contract.ownershipEpoch();
-    const events = await contract.queryFilter("OfferCreated", data.deploymentBlock);
-    const buyers = new Set(events.map(event => event.args.buyer));
-    
+    const buyers = new Set(await contract.getBuyers());
+
     document.getElementById("offersMessage").classList.add("d-none");
-    let hasOffers = false;
     list.replaceChildren();
 
     for (const buyer of buyers) {
         const { cid } = await contract.saleOffers(buyer);
+
         if (!cid) continue;
 
-        const offer = await getOffer(cid);
+        let name;
 
-        if (BigInt(offer.epoch) === epoch) {
-            renderOffer(buyer, cid);
-            hasOffers = true;
+        try {
+            const offer = await getOffer(cid);
+            name = offer.name;
+        } catch (error) {
+            console.warn(error.message);
         }
+
+        renderOffer(buyer, cid, name);
     }
 
-    if (!hasOffers) showEmptyOffers("sentOffers");
+    if (!list.children.length) showEmptyOffers("sentOffers");
 }
 
 async function loadReceivedOffer(contract, account, owner) {
-    const { cid } = await contract.saleOffers(account);
-    const epoch = await contract.ownershipEpoch();
-    const offer = cid ? await getOffer(cid) : null;
+    const details = document.getElementById("receivedOfferDetails");
 
-    if (!offer || BigInt(offer.epoch) !== epoch) return showEmptyOffers("receivedOffer");
+    details.classList.add("d-none");
+    document.getElementById("offersMessage").classList.add("d-none");
 
-    document.getElementById("offerSeller").textContent = shortAddress(owner);
-    document.getElementById("receivedPrice").textContent = `${ethers.formatEther(offer.price)} ETH`;
-    document.getElementById("receivedOfferDetails").classList.remove("d-none");
+    try {
+        const { cid, epoch } = await contract.saleOffers(account);
+
+        if (!cid || epoch !== await contract.ownershipEpoch()) {
+            return showEmptyOffers("receivedOffer");
+        }
+
+        const offer = await getOffer(cid);
+
+        if (BigInt(offer.epoch) !== epoch) {
+            return showEmptyOffers("receivedOffer");
+        }
+
+        document.getElementById("offerSeller").textContent = shortAddress(owner);
+        document.getElementById("receivedPrice").textContent =
+            `${ethers.formatEther(offer.price)} ETH`;
+
+        details.classList.remove("d-none");
+
+    } catch (error) {
+        showMessage(error.shortMessage || error.message);
+    }
 }
 
-function renderOffer(buyer, cid) {
+function renderOffer(buyer, cid, name) {
     const template = document.getElementById("offerTemplate");
     const row = template.content.cloneNode(true);
-
+    
+    row.querySelector(".offer-avatar").textContent =
+        name?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "?";
+    row.querySelector(".offer-name").textContent = name || "Unknown";
     row.querySelector(".offer-address").textContent = shortAddress(buyer);
-    row.querySelector(".offer-cid").textContent = `${cid.slice(0, 8)}...${cid.slice(-6)}`;
 
     const editButton = row.querySelector(".edit-btn");
     const deleteButton = row.querySelector(".delete-btn");
@@ -141,10 +161,12 @@ function renderOffer(buyer, cid) {
 }
 
 async function createOffer(contract) {
+    const name = document.getElementById("buyerName").value.trim();
     const buyer = document.getElementById("buyerAddress").value.trim();
     const price = document.getElementById("offerPrice").value.trim();
 
     if (!ethers.isAddress(buyer)) return showMessage("Invalid address.");
+    if (!name) return showMessage("Invalid name.");
 
     try {
         if (ethers.parseEther(price) <= 0n) {
@@ -153,7 +175,7 @@ async function createOffer(contract) {
 
         showView("pending");
 
-        await offerService.createOffer(contract, buyer, price);
+        await offerService.createOffer(contract, buyer, price, name);
 
     } catch (error) {
         showView("createOffer");
@@ -163,8 +185,6 @@ async function createOffer(contract) {
     showView("sentOffers");
     await loadSentOffers(contract);
 }
-
-async function replaceOffer(contract, buyer) {}
 
 async function deleteOffer(contract, buyer) {
     try {
@@ -180,5 +200,7 @@ async function deleteOffer(contract, buyer) {
     showView("sentOffers");
     await loadSentOffers(contract);
 }
+
+async function replaceOffer(contract, buyer) {}
 
 async function acceptOffer(contract) {}
