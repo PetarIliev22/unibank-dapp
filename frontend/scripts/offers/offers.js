@@ -45,26 +45,26 @@ function initActions(contract) {
         const buyer = button.dataset.buyer;
 
         switch (button.id || button.dataset.action) {
-            case "createOfferBtn":
-                return showView("createOffer");
-
-            case "edit":
-                return showView("replaceOffer");
+            case "createOfferBtn": return showView("createOffer");
+            case "acceptOfferBtn": return showView("acceptOffer");
+            case "edit": return loadEditOffer(contract, buyer);
 
             case "delete":
                 document.getElementById("deleteBuyer").textContent = shortAddress(buyer);
                 document.getElementById("confirmDelete").dataset.buyer = buyer;
                 return showView("deleteOffer");
 
+            case "confirmCreate": return createOffer(contract);
+            case "confirmReplace": return replaceOffer(contract, buyer);
+            case "confirmDelete": return deleteOffer(contract, buyer);
+            case "confirmAccept": return acceptOffer(contract);
+
             case "backToOffers":
+            case "cancelReplace":
             case "cancelDelete":
                 return showView("sentOffers");
 
-            case "confirmCreate":
-                return createOffer(contract);
-
-            case "confirmDelete":
-                return deleteOffer(contract, buyer);
+            case "cancelAccept": return showView("receivedOffer");
         }
     };
 }
@@ -103,7 +103,7 @@ async function loadSentOffers(contract) {
             console.warn(error.message);
         }
 
-        renderOffer(buyer, cid, name);
+        renderOffer(buyer, name);
     }
 
     if (!list.children.length) showEmptyOffers("sentOffers");
@@ -124,14 +124,15 @@ async function loadReceivedOffer(contract, account, owner) {
 
         const offer = await getOffer(cid);
 
-        if (BigInt(offer.epoch) !== epoch) {
-            return showEmptyOffers("receivedOffer");
-        }
+        if (BigInt(offer.epoch) !== epoch) return showEmptyOffers("receivedOffer");
 
-        document.getElementById("offerSeller").textContent = shortAddress(owner);
-        document.getElementById("receivedPrice").textContent =
-            `${ethers.formatEther(offer.price)} ETH`;
+        const seller = shortAddress(owner);
+        const price = ethers.formatEther(offer.price);
 
+        document.querySelectorAll(".offer-seller").forEach(el => el.textContent = seller);
+        document.querySelectorAll(".offer-price").forEach(el => el.textContent = `${price} ETH`);
+
+        document.getElementById("confirmAccept").dataset.price = price;
         details.classList.remove("d-none");
 
     } catch (error) {
@@ -139,7 +140,7 @@ async function loadReceivedOffer(contract, account, owner) {
     }
 }
 
-function renderOffer(buyer, cid, name) {
+function renderOffer(buyer, name) {
     const template = document.getElementById("offerTemplate");
     const row = template.content.cloneNode(true);
     
@@ -201,6 +202,58 @@ async function deleteOffer(contract, buyer) {
     await loadSentOffers(contract);
 }
 
-async function replaceOffer(contract, buyer) {}
+async function loadEditOffer(contract, buyer) {
+    try {
+        const { cid } = await contract.saleOffers(buyer);
+        const offer = await getOffer(cid);
 
-async function acceptOffer(contract) {}
+        document.getElementById("editBuyerName").value = offer.name || "";
+        document.getElementById("editBuyerAddress").value = buyer;
+        document.getElementById("editOfferPrice").value = ethers.formatEther(offer.price);
+        document.getElementById("confirmReplace").dataset.buyer = buyer;
+
+        showView("replaceOffer");
+
+    } catch (error) {
+        showMessage(error.shortMessage || error.message);
+    }
+}
+
+async function replaceOffer(contract, buyer) {
+    const name = document.getElementById("editBuyerName").value.trim();
+    const price = document.getElementById("editOfferPrice").value.trim();
+
+    if (!name) return showMessage("Invalid name.");
+
+    try {
+        if (ethers.parseEther(price) <= 0n) {
+            return showMessage("Invalid price.");
+        }
+
+        showView("pending");
+
+        await offerService.replaceOfferPrice(contract, buyer, price, name);
+
+    } catch (error) {
+        showView("replaceOffer");
+        return showMessage(error.shortMessage || error.message);
+    }
+
+    showView("sentOffers");
+    await loadSentOffers(contract);
+}
+
+async function acceptOffer(contract) {
+    const amount = document.getElementById("confirmAccept").dataset.price;
+
+    try {
+        showView("pending");
+        await offerService.acceptOffer(contract, amount);
+
+    } catch (error) {
+        showView("acceptOffer");
+        return showMessage(error.shortMessage || error.message);
+    }
+
+    window.location.reload();
+}

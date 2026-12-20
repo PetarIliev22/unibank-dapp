@@ -259,6 +259,38 @@
     animation: pulse 1.8s ease-in-out infinite;
 }
 
+/* Received offer */
+#receivedOfferDetails .detail {
+    padding: 14px 0;
+    border-bottom: 1px solid #e8ecf4;
+    font-size: 15px;
+    font-weight: 500;
+    color: #586585;
+}
+
+#receivedOfferDetails .detail i {
+    font-size: 20px;
+    color: #2454ff;
+}
+
+#receivedOfferDetails .offer-seller {
+    font-size: 15px;
+    font-weight: 600;
+    color: #101d40;
+}
+
+#receivedOfferDetails .offer-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2454ff;
+}
+
+#confirmAccept .offer-price {
+    color: inherit;
+    font-size: inherit;
+    font-weight: 600;
+}
+
 /* Animations */
 @keyframes spin {
     to {
