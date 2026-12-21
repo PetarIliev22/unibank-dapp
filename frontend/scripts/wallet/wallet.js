@@ -9,12 +9,21 @@ const message = document.getElementById("message");
 const profile = document.getElementById("profile");
 const address = document.getElementById("address");
 
+profile.onclick = () => {
+    navigator.clipboard.writeText(profile.dataset.full);
+
+    const icon = profile.querySelector("i");
+    icon.className = "bi bi-check-circle-fill fs-3 text-success";
+    setTimeout(() => icon.className = "bi bi-person-circle fs-3 text-primary restored", 1500);
+};
+
 export let contract;
 
 async function showProfile(account) {
     contract = await getContract(account, ethereum);
 
     address.textContent = `${account.slice(0, 6)}...${account.slice(-4)}`;
+    profile.dataset.full = account;
     connectButton.classList.replace("d-flex", "d-none");
     profile.classList.replace("d-none", "d-flex");
 

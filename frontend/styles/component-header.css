@@ -87,6 +87,20 @@ button:disabled {
     border-radius: 25px;
     font-size: 14px;
     font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.15s ease;
+}
+
+#profile i {
+    display: inline-block;
+}
+
+#profile .bi-check-circle-fill {
+    animation: fade-in 0.4s ease;
+}
+
+#profile .bi-person-circle.restored {
+    animation: fade-back 0.4s ease;
 }
 
 #profile:not(.d-none) {
@@ -142,38 +156,6 @@ button:disabled {
     animation: countdown 4s linear forwards;
 }
 
-/* Wallet disconnected */
-#walletDisconnected {
-    animation: fadeIn 0.6s ease-out;
-}
-
-#walletDisconnected i {
-    display: inline-block;
-    animation: float 3s ease-in-out infinite;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
 @keyframes countdown {
     from {
         transform: scaleX(1);
@@ -204,4 +186,14 @@ button:disabled {
     0%, 100% { transform: rotate(0); }
     25%      { transform: rotate(-14deg); }
     75%      { transform: rotate(14deg); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes fade-back {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
