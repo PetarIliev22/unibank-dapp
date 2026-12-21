@@ -1,4 +1,5 @@
-import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm";
+import { ethers } from "ethers";
+
 import { uploadOffer, getOffer } from "./ipfsService.js";
 
 export async function createOffer(contract, buyer, price, name) {
