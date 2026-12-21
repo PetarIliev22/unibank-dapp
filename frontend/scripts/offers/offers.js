@@ -85,9 +85,7 @@ export async function loadOffers(contract, account) {
 async function loadSentOffers(contract) {
     const list = document.getElementById("offersList");
     const buyers = new Set(await contract.getBuyers());
-
-    document.getElementById("offersMessage").classList.add("d-none");
-    list.replaceChildren();
+    const offers = [];
 
     for (const buyer of buyers) {
         const { cid } = await contract.saleOffers(buyer);
@@ -103,10 +101,17 @@ async function loadSentOffers(contract) {
             console.warn(error.message);
         }
 
+        offers.push({ buyer, name });
+    }
+
+    document.getElementById("offersMessage").classList.add("d-none");
+    list.replaceChildren();
+
+    for (const { buyer, name } of offers) {
         renderOffer(buyer, name);
     }
 
-    if (!list.children.length) showEmptyOffers("sentOffers");
+    if (!offers.length) showEmptyOffers("sentOffers");
 }
 
 async function loadReceivedOffer(contract, account, owner) {
