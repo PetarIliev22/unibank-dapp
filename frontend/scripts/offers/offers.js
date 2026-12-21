@@ -70,16 +70,22 @@ function initActions(contract) {
 }
 
 export async function loadOffers(contract, account) {
+    showView("pending");
+
     const owner = await contract.owner();
     const isOwner = owner.toLowerCase() === account.toLowerCase();
 
-    showView(isOwner ? "sentOffers" : "receivedOffer");
-
     initActions(contract);
 
-    if (isOwner) return loadSentOffers(contract);
-
-    return loadReceivedOffer(contract, account, owner);
+    try {
+        if (isOwner) {
+            await loadSentOffers(contract);
+        } else {
+            await loadReceivedOffer(contract, account, owner);
+        }
+    } finally {
+        showView(isOwner ? "sentOffers" : "receivedOffer");
+    }
 }
 
 async function loadSentOffers(contract) {
