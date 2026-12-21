@@ -5,6 +5,7 @@
     background: white;
     border-radius: 25px 25px 0 0;
     overflow: hidden;
+    animation: footerFadeIn 0.6s ease-out;
 }
 
 .component-footer .contributors {
@@ -52,4 +53,14 @@
 
 .component-footer .footer-demo img {
     object-fit: contain;
+}
+
+@keyframes footerFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }

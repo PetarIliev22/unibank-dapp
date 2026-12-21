@@ -142,6 +142,38 @@ button:disabled {
     animation: countdown 4s linear forwards;
 }
 
+/* Wallet disconnected */
+#walletDisconnected {
+    animation: fadeIn 0.6s ease-out;
+}
+
+#walletDisconnected i {
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
 @keyframes countdown {
     from {
         transform: scaleX(1);
