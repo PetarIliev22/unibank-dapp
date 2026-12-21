@@ -12,4 +12,22 @@ export async function loadDetails(contract) {
     document.getElementById("contractOwner").textContent =`${owner.slice(0, 6)}...${owner.slice(-4)}`;
     document.getElementById("chainId").textContent = network.chainId;
     document.getElementById("contractBalance").textContent =`${Number(ethers.formatEther(balance)).toFixed(4)} ETH`;
+
+    document.getElementById("contractAddress").dataset.full = address;
+    document.getElementById("contractOwner").dataset.full = owner;
 }
+
+document.addEventListener("click", (e) => {
+    const icon = e.target.closest(".detail .bi-copy");
+    if (!icon) return;
+
+    const value = icon.previousElementSibling;
+    navigator.clipboard.writeText(value.dataset.full || value.textContent);
+
+    icon.classList.replace("bi-copy", "bi-check2");
+
+    setTimeout(() => {
+        icon.classList.replace("bi-check2", "bi-copy");
+        icon.classList.add("restored");
+    }, 1500);
+});

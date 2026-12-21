@@ -10,6 +10,11 @@ html, body {
     background: white;
     border-radius: 0 0 25px 25px;
     overflow: hidden;
+    animation: slide-down 0.6s ease both;
+}
+
+.component-header header > img {
+    animation: pop-in 0.6s ease 0.2s both;
 }
 
 main {
@@ -41,10 +46,24 @@ button:disabled {
     color: #193eb4;
 }
 
+#connect {
+    animation: ring 2.5s infinite;
+}
+
 #connect img {
     height: 30px;
     object-fit: contain;
 }
+
+#connect:hover img {
+    animation: wiggle 0.5s ease;
+}
+
+
+#connect:hover {
+    animation: none;
+}
+
 
 #connect span {
     max-width: 0;
@@ -68,6 +87,10 @@ button:disabled {
     border-radius: 25px;
     font-size: 14px;
     font-weight: 600;
+}
+
+#profile:not(.d-none) {
+    animation: pop-in 0.4s ease both;
 }
 
 #message {
@@ -126,4 +149,27 @@ button:disabled {
     to {
         transform: scaleX(0);
     }
+}
+/* Added last night */
+@keyframes slide-down {
+    from { transform: translateY(-100%); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pop-in {
+    0%   { transform: scale(0.6); opacity: 0; }
+    70%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes ring {
+    0%   { box-shadow: 0 0 0 0 #193eb455; }
+    70%  { box-shadow: 0 0 0 12px #193eb400; }
+    100% { box-shadow: 0 0 0 0 #193eb400; }
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25%      { transform: rotate(-14deg); }
+    75%      { transform: rotate(14deg); }
 }
