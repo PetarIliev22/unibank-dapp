@@ -1,14 +1,49 @@
-# unibank-dapp
-Decentralized banking application with smart contract ownership trading using Solidity, Ethers.js, EIP-712 and IPFS.
+# UniBank екип 2 - Продажба на собствеността върху договора
 
-### Requirements
+## Задание
+
+Собственикът посочва купувач и положителна цена в wei. Той може да замени или
+отмени офертата преди приемането ѝ.
+- Изключете нулевия адрес и самия продавач. Само посоченият купувач може да
+приеме офертата, като изпрати точно уговорената цена.
+- В една транзакция сменете собственика, закрийте офертата и платете на
+продавача. При неуспех отменете всички промени. Запазете депозитите, резерва и
+отделно предоставените роли.
+
+Проверка: При цена 2 ETH отхвърлете 1 ETH. След успешно плащане на 2 ETH само
+новият собственик може да промени статуса на банката.
+
+## Описание на механизма
+
+1. Собственикът създава оферта към адрес на купувач с `createOffer(buyer, price, epoch, cid)`. Контрактът пази `cid` на офертата.
+2. Докато не е приета, собственикът може да промени цената с `replaceOfferPrice` или да отмени офертата с `deleteOffer`.
+3. Купувачът приема офертата с `acceptOffer(price, epoch)` и изпраща точната цена. При успех:
+   - собствеността (`owner`) преминава към купувача;
+   - продавачът получава цената;
+   - офертата се изчиства;
+   - `ownershipEpoch` се увеличава с 1.
+4. **Епохата** (`ownershipEpoch`) защитава от оферти, създадени от предишен собственик. Всяка оферта е валидна само за епохата, в която е създадена.
+
+## Роли
+
+| Роля | Способности |
+|---|---|
+| **Собственик (продавач)** | `createOffer`, `replaceOfferPrice`, `deleteOffer` |
+| **Купувач** | `acceptOffer` |
+
+## Подготовка
+
+### Изисквания
 
 - Node.js 26.15.0 LTS
 - npm 11.21.3
 - Visual Studio Code
 - Solidity extension (`JuanBlanco.solidity`)
+```bash
+code --install-extension JuanBlanco.solidity
+```
 
-### Setup
+### Конфигуриране
 
 ```bash
 git clone https://github.com/PetarIliev22/unibank-dapp.git
@@ -16,9 +51,94 @@ cd unibank-dapp
 npm ci
 ```
 
-### Verify dependencies
-
+### Компилиране
 ```bash
-npm ls --depth=0
-npm audit
+npx hardhat compile
 ```
+
+### Създаване на .env и въвеждане на адрес на договора
+#### Windows
+```bash
+New-Item .env -ItemType File -Value 'CONTRACT_ADDRESS='
+```
+#### Linux
+```bash
+touch .env && echo 'CONTRACT_ADDRESS=' > .env
+```
+
+### Тестване
+#### Терминал 1
+```bash
+npx hardhat node
+```
+
+#### Терминал 2
+```bash
+node deploy.js
+node --env-file=.env tests/createOffer.test.js
+```
+
+## Ключови транзакции
+
+### Транзакция 1. Създаване на оферта (`createOffer`)
+```
+createOffer(address buyer, uint256 price, uint256 epoch, string calldata cid)
+```
+
+**Успешен случай:** 
+- изпращача е `OWNER`;
+- не съществува оферта към посоченият адрес;
+- цената е положителна.
+
+Очаквано:
+- транзакцията е успешна.
+
+**Очакван отказ:** Същото извикване от акаунт, който не е `OWNER`.
+
+Очаквано: **`Only owner can execute this.`** Офертата не се създава.
+
+Други откази при създаване: втора оферта към същия купувач получава **`An offer already exists`**, цена `0` получава **`Price must be greater than zero`**, а епоха, различна от `ownershipEpoch`, получава **`Invalid epoch`**.
+
+### Транзакция 2. Промяна на цената (`replaceOfferPrice`)
+```
+replaceOfferPrice(address buyer, uint256 price, uint256 epoch, string calldata cid)
+```
+
+**Успешен случай:** 
+- изпращача е `OWNER`;
+- съществува оферта към посоченият адрес;
+- цената е положителна.
+
+Очаквано:
+- транзакцията е успешна.
+
+**Очакван отказ.** Подаване на празен CID.
+
+Очаквано: **`Invalid CID.`** Офертата не се променя.
+
+### Транзакция 3. Приемане на оферта (`acceptOffer`)
+```
+acceptOffer(uint256 price, uint256 epoch)
+```
+
+**Очакван отказ:**
+- ако цената не съответства на офертата.
+
+Очаквано: **`Incorrect payment amount.`**. Нищо не се променя.
+
+**Успешен случай:**
+- адреса на получателя съответства с адреса на получателя в офертата;
+- цената е равна на посочената цена в офертата;
+- епохата съответства на `ownershipEpoch`
+
+
+Очаквано:
+- транзакцията е успешна;
+- купувача става `owner`;
+- `ownershipEpoch()` се увеличава с 1;
+- акаунт `OWNER` (предишният собственик) получава 3 ETH, а `BUYER` губи 3 ETH плюс газ;
+
+Какво следва след продажбата:
+- `acceptOffer` втори път: **`An offer doesn't exist`**;
+- `createOffer` от стария собственик: **`Only owner can execute this.`**;
+- новият собственик може да създава оферти само с новата епоха. С епоха, различна от новата получава **`Invalid epoch`**.
