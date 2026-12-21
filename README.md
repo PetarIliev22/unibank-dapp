@@ -1,3 +1,7 @@
+<p align="center">
+    <img src="./frontend/assets/unibank-banner.png" width="100%" alt="UniBank">
+</p>
+
 # UniBank екип 2 - Продажба на собствеността върху договора
 
 ## Задание
@@ -142,3 +146,4 @@ acceptOffer(uint256 price, uint256 epoch)
 - `acceptOffer` втори път: **`An offer doesn't exist`**;
 - `createOffer` от стария собственик: **`Only owner can execute this.`**;
 - новият собственик може да създава оферти само с новата епоха. С епоха, различна от новата получава **`Invalid epoch`**.
+
